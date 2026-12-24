@@ -9,6 +9,12 @@ use super::*;
 /// has no active rules.
 pub const TEMPLATE: &str = include_str!("../../GyroRemap.ini.example");
 
+/// The first `GyroRemap.ini` of a Steam Controller: the example plus a rule that
+/// makes the left trackpad do nothing (its click would open the map).
+pub(super) fn first_rules() -> String {
+    format!("{}\n# Left trackpad click: do nothing (otherwise it opens the map).\nany.btn20 = NONE\n", TEMPLATE.trim_end())
+}
+
 /// `(ini name, menu label, Xbox bit)`.
 const PAD_BUTTONS: [(&str, &str, u16); 14] = [
     ("A", "A", XI_A),
@@ -150,7 +156,7 @@ fn source_name(s: Source) -> String {
     }
 }
 
-/// Menu name of an input, e.g. `Left grip 1`.
+/// Menu name of an input, e.g. `L4`.
 pub(super) fn source_label(s: Source) -> String {
     let known = match s {
         Source::Btn(0) => "A",
@@ -168,10 +174,10 @@ pub(super) fn source_label(s: Source) -> String {
         Source::Btn(12) => "D-pad down",
         Source::Btn(13) => "D-pad left",
         Source::Btn(14) => "D-pad right",
-        Source::Btn(16) => "Right grip 1",
-        Source::Btn(17) => "Left grip 1",
-        Source::Btn(18) => "Right grip 2",
-        Source::Btn(19) => "Left grip 2",
+        Source::Btn(16) => "R4",
+        Source::Btn(17) => "L4",
+        Source::Btn(18) => "R5",
+        Source::Btn(19) => "L5",
         Source::Btn(LEFT_PAD_CLICK) => "Left pad click",
         Source::Btn(RIGHT_PAD_CLICK) => "Right pad click",
         Source::Touch(0) => "Left pad touch",
@@ -250,7 +256,7 @@ impl Rule {
             names.extend(self.names(g));
         }
         if names.is_empty() {
-            return if self.suppress { "Hidden from game".into() } else { "Nothing yet".into() };
+            return if self.suppress { "Nothing".into() } else { "Nothing yet".into() };
         }
         let mode = if self.tap {
             " (tap)"
@@ -468,5 +474,9 @@ mod tests {
     fn the_template_is_valid_and_empty() {
         let (cfg, warns) = parse(TEMPLATE);
         assert!(cfg.is_empty() && warns.is_empty(), "{warns:?}");
+        let (cfg, warns) = parse(&first_rules());
+        assert!(warns.is_empty(), "{warns:?}");
+        assert_eq!(cfg.rules.iter().map(Rule::to_line).collect::<Vec<_>>(), ["any.btn20 = NONE"]);
+        assert_eq!(evaluate(&cfg, Ctx::Unknown, 1 << 20, 0).suppress_sdl, 1 << 20);
     }
 }

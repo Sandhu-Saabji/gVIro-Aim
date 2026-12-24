@@ -771,7 +771,7 @@ mod tests {
         go(&mut p, "+", Act::Go);
         assert!(p.capturing());
         press(&mut p, 17);
-        assert_eq!(p.title(), "Left grip 1");
+        assert_eq!(p.title(), "L4");
         assert_eq!(file(&p), "", "nothing is written until the rule does something");
         go(&mut p, "Controller", Act::Go);
         go(&mut p, "LB", Act::Go);
@@ -876,13 +876,13 @@ mod tests {
     #[test]
     fn outside_edits_are_never_overwritten() {
         let (mut p, tmp) = pages("outside", Some("foot.btn16 = A\n"));
-        go(&mut p, "Right grip 1", Act::Go);
+        go(&mut p, "R4", Act::Go);
         std::fs::write(&p.path, "foot.btn16 = B\n").unwrap();
         go(&mut p, "Active while driving", Act::Right);
         assert_eq!(file(&p), "foot.btn16 = B\n");
         assert!(p.status().0.contains("outside the game"));
         p.back();
-        go(&mut p, "Right grip 1", Act::Go);
+        go(&mut p, "R4", Act::Go);
         go(&mut p, "Active while driving", Act::Right);
         assert_eq!(file(&p), "foot+driving.btn16 = B\n");
         assert_eq!(std::fs::read_to_string(tmp.0.join("GyroRemap.ini.bak")).unwrap(), "foot.btn16 = B\n");

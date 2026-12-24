@@ -362,6 +362,9 @@ fn rescan(api: &SdlApi, pads: &mut Vec<SdlPad>) {
         if vendor == crate::trackpad_haptics::VALVE_VID {
             crate::trackpad_haptics::controller_connected();
         }
+        if crate::trackpad_haptics::is_steam_controller(vendor, product) {
+            remap::steam_controller_connected();
+        }
         pads.push(SdlPad {
             id,
             handle,

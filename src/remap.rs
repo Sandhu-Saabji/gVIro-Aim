@@ -843,6 +843,36 @@ pub fn load(path: &Path) {
     *LOADED_MTIME.write().unwrap_or_else(|e| e.into_inner()) = mtime;
 }
 
+/// Called when a Steam Controller connects: gives a new install its default rules.
+/// An existing `GyroRemap.ini` is never touched, even an empty one.
+pub fn steam_controller_connected() {
+    if let Some(path) = RULES_PATH.get()
+        && create_first_rules(path)
+    {
+        tracing::info!(path = %path.display(), "GyroAim created GyroRemap.ini with the Steam Controller defaults");
+        load(path);
+    }
+}
+
+fn create_first_rules(path: &Path) -> bool {
+    use std::io::Write;
+    match std::fs::OpenOptions::new().write(true).create_new(true).open(path) {
+        Ok(mut f) => match f.write_all(edit::first_rules().as_bytes()) {
+            Ok(()) => true,
+            Err(err) => {
+                tracing::warn!(%err, "GyroAim could not write the default remap rules");
+                false
+            }
+        },
+        Err(err) => {
+            if err.kind() != std::io::ErrorKind::AlreadyExists {
+                tracing::warn!(%err, "GyroAim could not create GyroRemap.ini");
+            }
+            false
+        }
+    }
+}
+
 /// Number of loaded rules.
 pub fn rule_count() -> usize {
     CONFIG.read().unwrap_or_else(|e| e.into_inner()).len()
@@ -1979,6 +2009,11 @@ nope.btn1 = A
         let dir = std::env::temp_dir().join(format!("gyroaim-remap-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("GyroRemap.ini");
+        assert_eq!(read_rules(&file).unwrap(), "");
+        assert!(create_first_rules(&file), "a new install gets the defaults");
+        assert_eq!(parse(&read_rules(&file).unwrap()).0.len(), 1);
+        std::fs::write(&file, "").unwrap();
+        assert!(!create_first_rules(&file), "an existing file is left alone, even when empty");
         assert_eq!(read_rules(&file).unwrap(), "");
         std::fs::write(&file, b"\xef\xbb\xbfany.btn16 = A # caf\xe9\r\n").unwrap();
         let (cfg, warns) = parse(&read_rules(&file).unwrap());

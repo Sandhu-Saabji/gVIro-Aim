@@ -99,9 +99,11 @@ Experimental. Works with SDL3 gyro pads such as the 2026 Steam Controller while 
 
 Open the overlay (`F4` or RB + D-pad down) and choose **Button Remapping** at the bottom. **Add a rule** waits for you to press the button, grip or trackpad you want to remap: click a trackpad to pick its click, or rest a finger on it to pick its touch. Then choose what it does and where it is active. Changes apply and save to `GyroRemap.ini` right away; your comments stay, and the previous file is kept as `GyroRemap.ini.bak`. Trackpad, mouse and haptic settings are in there too.
 
+The grips are listed as L4, L5, R4 and R5. The first time a Steam Controller connects and there is no `GyroRemap.ini`, one is created with a single rule: the left trackpad does nothing (its click would otherwise open the map). Delete that rule in the menu to get the map back.
+
 ### By hand
 
-1. Copy `GyroRemap.ini.example` to `mods\GyroRemap.ini`, beside `GyroAim.dll`.
+1. Open `mods\GyroRemap.ini`. If it isn't there, copy `GyroRemap.ini.example` to it, beside `GyroAim.dll`.
 2. Press each grip and trackpad in-game, then look in `mods\GyroAim.log` for `SDL input changed` lines. They show the numbers to use (`buttons=16` is `btn16`, `touch=1` is `touch1`).
 3. Add rules as `<context>.<source> = <target>`. Edits are picked up within about two seconds.
 
