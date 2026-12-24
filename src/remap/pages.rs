@@ -740,8 +740,10 @@ mod tests {
         (Pages::at(file, false), Tmp(dir))
     }
 
+    /// The saved file. A new one starts from the example, which has Windows line
+    /// endings when git checked it out that way.
     fn file(p: &Pages) -> String {
-        std::fs::read_to_string(&p.path).unwrap_or_default()
+        std::fs::read_to_string(&p.path).unwrap_or_default().replace("\r\n", "\n")
     }
 
     fn go(p: &mut Pages, label: &str, act: Act) {
